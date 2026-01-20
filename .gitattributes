@@ -1,2 +1,40 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+
+# Source code
+*.py text eol=lf
+*.js text eol=lf
+*.ts text eol=lf
+*.json text eol=lf
+*.yaml text eol=lf
+*.yml text eol=lf
+*.md text eol=lf
+*.txt text eol=lf
+
+# Data files
+*.csv text
+*.json text
+*.parquet binary
+*.pkl binary
+*.pickle binary
+
+# Notebooks
+*.ipynb text
+*.jupyter text
+
+# Binary files
+*.pyc binary
+*.pyo binary
+*.egg-info binary
+*.whl binary
+*.zip binary
+*.tar binary
+*.gz binary
+
+# Documentation
+*.pdf binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.svg text
