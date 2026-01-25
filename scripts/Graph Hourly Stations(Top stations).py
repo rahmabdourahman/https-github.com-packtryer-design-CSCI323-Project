@@ -13,10 +13,10 @@ df['hour'] = df['txn_time'].dt.hour
 #Count people going to each station by the hour.
 station_hour_counts = df.groupby(['hour', 'end_location']).size().reset_index(name='count')
 
-# Get the top 10 stations by total ridership
+#Get the top 10 stations by total ridership.
 top_stations = df['end_location'].value_counts().head(10).index.tolist()
 
-# Filter to only include top stations
+#Filter to only include top stations.
 station_hour_counts = station_hour_counts[station_hour_counts['end_location'].isin(top_stations)]
 
 #Create a pivot table.
