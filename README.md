@@ -1,100 +1,84 @@
-# CSCI323 – Modern Artificial Intelligence Project
+# CSCI323 Project
 
-**Project Title: To Be Decided**
+This repository contains a ridership forecasting and schedule optimization pipeline for 2025 transit data.
 
----
+## Current Project Status
 
-## Project Status
+The active codebase is in the `scripts/` folder. It includes:
 
-**Initial Planning Phase – No Project Direction Selected**
+- Data validation and cleaning scripts
+- Feature engineering for hourly ridership
+- Next-hour demand forecasting with Random Forest
+- Rule-based dynamic headway recommendation
+- Reinforcement learning (Q-learning) schedule refinement
 
-This repository currently serves as a **placeholder** for the CSCI323 Modern Artificial Intelligence course project.
+The `src/` and `results/` folders currently exist but are empty.
 
-At this stage:
-
-* No specific business problem has been selected
-* No dataset has been chosen or collected
-* No AI technique has been decided
-* No implementation or experimentation has started
-
-All content in this repository reflects **preliminary planning only** and will be updated once the project direction is finalized.
-
----
-
-## Course Context
-
-This project is part of **CSCI323 – Modern Artificial Intelligence** at the **University of Wollongong Dubai (UOWD)**.
-
-The course project requires identifying a real-world business problem and developing an AI-based solution. The exact problem domain, company context, and AI methodology will be determined later in the project lifecycle.
-
----
-
-## Project Description (To Be Defined)
-
-The final project will involve:
-
-* Selecting a real-world business problem suitable for AI
-* Identifying or obtaining an appropriate dataset
-* Applying artificial intelligence techniques discussed in the course
-* Evaluating results from both technical and business perspectives
-
-**No decisions regarding the problem domain or solution approach have been made yet.**
-
----
-
-## Dataset
-
-* Dataset source: **Not yet selected**
-* Dataset type: **To be determined**
-* Status: **No data available**
-
-Dataset selection will occur after the project idea and scope are finalized.
-
----
-
-## AI Methodology
-
-* AI techniques: **To be decided**
-* Model type: **To be decided**
-* Evaluation metrics: **To be decided**
-
-The choice of AI methodology will depend on the selected problem and dataset.
-
----
-
-## Repository Structure (Placeholder)
-
-The following structure is a **tentative placeholder only** and does not reflect the current contents of the repository:
+## Current Repository Structure
 
 ```
 .
-|-- data/               # Placeholder for datasets (not yet available)
-|-- notebooks/          # Placeholder for exploratory work
-|-- src/                # Placeholder for source code
-|-- docs/               # Placeholder for documentation
-|-- results/            # Placeholder for outputs and evaluations
-|-- README.md           # Project overview
+|-- .gitattributes
+|-- README.md
+|-- results/
+|-- scripts/
+|   |-- 5_feature_engineering_hourly_line_2025.py
+|   |-- 6_train_forecast_and_make_schedule.py
+|   |-- clean_hourly.py
+|   |-- RL.py
+|   |-- validate_daily.py
+|-- src/
 ```
 
-This structure may change entirely once the project direction is finalized.
+## Script Pipeline
 
----
+Run scripts in this order:
 
-## Team
+1. `validate_daily.py`
+	- Input: `daily_line_ridership_2025.csv`
+	- Output: `daily_line_ridership_2025_clean.csv`
+	- Purpose: removes incomplete days using a ridership threshold (`50000`).
 
-This project will be completed by a **CSCI323 student group of 6 members**.
-Roles, responsibilities, and task assignments have not yet been defined.
+2. `clean_hourly.py`
+	- Inputs:
+	  - `daily_line_ridership_2025_clean.csv`
+	  - `hourly_line_ridership_2025.csv`
+	  - `hourly_station_ridership_2025.csv`
+	- Outputs:
+	  - `hourly_line_ridership_2025_clean.csv`
+	  - `hourly_station_ridership_2025_clean.csv`
+	- Purpose: keeps only hourly records from valid dates.
 
----
+3. `5_feature_engineering_hourly_line_2025.py`
+	- Input: `hourly_line_ridership_2025_clean.csv`
+	- Output: `hourly_line_features_2025.csv`
+	- Purpose: creates calendar, holiday/Ramadan, lag, and rolling-window features.
 
-## Disclaimer
+4. `6_train_forecast_and_make_schedule.py`
+	- Input: `hourly_line_features_2025.csv`
+	- Output: `dynamic_schedule_recommendations_2025.csv`
+	- Purpose: trains a Random Forest model to predict next-hour ridership and generates recommended frequency (minutes).
 
-This repository currently contains **no project implementation, no dataset, and no results**.
+5. `RL.py`
+	- Input: `dynamic_schedule_recommendations_2025.csv`
+	- Output: `rl_optimized_schedule_2025.csv`
+	- Purpose: applies Q-learning to produce RL-optimized frequency recommendations.
 
-All descriptions represent **planned or potential future work only** and should not be interpreted as progress or final decisions.
+## Dependencies
 
----
+Python packages used by the scripts:
 
-## License
+- `pandas`
+- `numpy`
+- `scikit-learn`
 
-This project is intended for **academic use only** as part of university coursework.
+Install with:
+
+```bash
+pip install pandas numpy scikit-learn
+```
+
+## Notes
+
+- Scripts use `YEAR = 2025` and expect input CSV files in the working directory.
+- Output CSV files are written to the working directory unless paths are modified in the scripts.
