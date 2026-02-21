@@ -1,9 +1,14 @@
 import numpy as np
 import random
 import pandas as pd
+from pathlib import Path
+
+ROOT_DIR = Path(__file__).resolve().parents[1]
+RESULTS_DIR = ROOT_DIR / "results"
+RESULTS_DIR.mkdir(parents=True, exist_ok=True)
 
 # Load predicted demand file
-df = pd.read_csv("dynamic_schedule_recommendations_2025.csv")
+df = pd.read_csv(RESULTS_DIR / "dynamic_schedule_recommendations_combined.csv")
 
 actions = [2, 2.5, 3, 4, 5, 6, 8, 10]
 states = 4
@@ -59,6 +64,6 @@ for _, row in df.iterrows():
     optimized_freq.append(actions[best_action])
 
 df["rl_recommended_frequency"] = optimized_freq
-df.to_csv("rl_optimized_schedule_2025.csv", index=False)
+df.to_csv(RESULTS_DIR / "rl_optimized_schedule_combined.csv", index=False)
 
 print("RL scheduling complete.")

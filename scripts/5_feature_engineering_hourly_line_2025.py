@@ -1,8 +1,11 @@
 import pandas as pd
+from pathlib import Path
 
-YEAR = 2025
-INPUT = f"hourly_line_ridership_{YEAR}_clean.csv"
-OUTPUT = f"hourly_line_features_{YEAR}.csv"
+ROOT_DIR = Path(__file__).resolve().parents[1]
+DATA_DIR = ROOT_DIR / "cleaned_data"
+
+INPUT = DATA_DIR / "hourly_line_ridership_combined.csv"
+OUTPUT = DATA_DIR / "hourly_line_features_combined.csv"
 
 df = pd.read_csv(INPUT)
 df["date"] = pd.to_datetime(df["date"])

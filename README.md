@@ -1,84 +1,85 @@
 # CSCI323 Project
 
-This repository contains a ridership forecasting and schedule optimization pipeline for 2025 transit data.
+Ridership forecasting and schedule optimization pipeline.
 
-## Current Project Status
+## Data + Output Directories
 
-The active codebase is in the `scripts/` folder. It includes:
+All dataset files are expected in `cleaned_data/`.
 
-- Data validation and cleaning scripts
-- Feature engineering for hourly ridership
-- Next-hour demand forecasting with Random Forest
-- Rule-based dynamic headway recommendation
-- Reinforcement learning (Q-learning) schedule refinement
+- Inputs/intermediate data: `cleaned_data/`
+- Final model/schedule outputs: `results/`
 
-The `src/` and `results/` folders currently exist but are empty.
+The scripts now use project-relative paths, so you can run them from the repository root without changing directories.
 
-## Current Repository Structure
+## Repository Structure
 
 ```
 .
-|-- .gitattributes
 |-- README.md
+|-- cleaned_data/
+|   |-- combine_datasets.py
+|   |-- daily_line_ridership_24_clean.csv
+|   |-- daily_line_ridership_25_clean.csv
+|   |-- daily_line_ridership_combined.csv
+|   |-- hourly_line_ridership_24_clean.csv
+|   |-- hourly_line_ridership_25_clean.csv
+|   |-- hourly_line_ridership_combined.csv
+|   |-- hourly_line_features_combined.csv
 |-- results/
 |-- scripts/
+|   |-- validate_daily.py
+|   |-- clean_hourly.py
 |   |-- 5_feature_engineering_hourly_line_2025.py
 |   |-- 6_train_forecast_and_make_schedule.py
-|   |-- clean_hourly.py
 |   |-- RL.py
-|   |-- validate_daily.py
 |-- src/
 ```
 
-## Script Pipeline
+## Pipeline
 
-Run scripts in this order:
+### 1) Optional data prep
 
-1. `validate_daily.py`
-	- Input: `daily_line_ridership_2025.csv`
-	- Output: `daily_line_ridership_2025_clean.csv`
-	- Purpose: removes incomplete days using a ridership threshold (`50000`).
+- `cleaned_data/combine_datasets.py`
+  - Inputs: `daily_line_ridership_24_clean.csv`, `daily_line_ridership_25_clean.csv`, `hourly_line_ridership_24_clean.csv`, `hourly_line_ridership_25_clean.csv`
+  - Outputs: `daily_line_ridership_combined.csv`, `hourly_line_ridership_combined.csv`
 
-2. `clean_hourly.py`
-	- Inputs:
-	  - `daily_line_ridership_2025_clean.csv`
-	  - `hourly_line_ridership_2025.csv`
-	  - `hourly_station_ridership_2025.csv`
-	- Outputs:
-	  - `hourly_line_ridership_2025_clean.csv`
-	  - `hourly_station_ridership_2025_clean.csv`
-	- Purpose: keeps only hourly records from valid dates.
+### 2) Feature engineering
 
-3. `5_feature_engineering_hourly_line_2025.py`
-	- Input: `hourly_line_ridership_2025_clean.csv`
-	- Output: `hourly_line_features_2025.csv`
-	- Purpose: creates calendar, holiday/Ramadan, lag, and rolling-window features.
+- `scripts/5_feature_engineering_hourly_line_2025.py`
+  - Input: `cleaned_data/hourly_line_ridership_combined.csv`
+  - Output: `cleaned_data/hourly_line_features_combined.csv`
 
-4. `6_train_forecast_and_make_schedule.py`
-	- Input: `hourly_line_features_2025.csv`
-	- Output: `dynamic_schedule_recommendations_2025.csv`
-	- Purpose: trains a Random Forest model to predict next-hour ridership and generates recommended frequency (minutes).
+### 3) Forecast + base schedule
 
-5. `RL.py`
-	- Input: `dynamic_schedule_recommendations_2025.csv`
-	- Output: `rl_optimized_schedule_2025.csv`
-	- Purpose: applies Q-learning to produce RL-optimized frequency recommendations.
+- `scripts/6_train_forecast_and_make_schedule.py`
+  - Input: `cleaned_data/hourly_line_features_combined.csv`
+  - Output: `results/dynamic_schedule_recommendations_combined.csv`
+
+### 4) RL optimization
+
+- `scripts/RL.py`
+  - Input: `results/dynamic_schedule_recommendations_combined.csv`
+  - Output: `results/rl_optimized_schedule_combined.csv`
 
 ## Dependencies
-
-Python packages used by the scripts:
 
 - `pandas`
 - `numpy`
 - `scikit-learn`
 
-Install with:
+Install:
 
 ```bash
 pip install pandas numpy scikit-learn
 ```
 
-## Notes
+## Run Order
 
-- Scripts use `YEAR = 2025` and expect input CSV files in the working directory.
-- Output CSV files are written to the working directory unless paths are modified in the scripts.
+```bash
+python cleaned_data/combine_datasets.py
+python scripts/5_feature_engineering_hourly_line_2025.py
+python scripts/6_train_forecast_and_make_schedule.py
+python scripts/RL.py
+```
+
+`validate_daily.py` and `clean_hourly.py` are kept for the older raw-data cleaning flow, but they now also read/write from `cleaned_data/`.

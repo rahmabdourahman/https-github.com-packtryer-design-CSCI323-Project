@@ -1,10 +1,16 @@
 import pandas as pd
 import numpy as np
+from pathlib import Path
 from sklearn.ensemble import RandomForestRegressor
 from sklearn.metrics import mean_absolute_error
 
-YEAR = 2025
-INPUT = f"hourly_line_features_{YEAR}.csv"
+ROOT_DIR = Path(__file__).resolve().parents[1]
+DATA_DIR = ROOT_DIR / "cleaned_data"
+RESULTS_DIR = ROOT_DIR / "results"
+RESULTS_DIR.mkdir(parents=True, exist_ok=True)
+
+INPUT = DATA_DIR / "hourly_line_features_combined.csv"
+OUTPUT = RESULTS_DIR / "dynamic_schedule_recommendations_combined.csv"
 
 df = pd.read_csv(INPUT)
 df["date"] = pd.to_datetime(df["date"])
@@ -97,6 +103,6 @@ out["recommended_frequency_min"] = out["pred_next_hour"].apply(recommended_headw
 
 
 keep_cols = ["date", "hour", "pred_next_hour", "recommended_frequency_min"] + line_cols
-out[keep_cols].to_csv(f"dynamic_schedule_recommendations_{YEAR}.csv", index=False)
+out[keep_cols].to_csv(OUTPUT, index=False)
 
-print(f"Saved: dynamic_schedule_recommendations_{YEAR}.csv")
+print(f"Saved: {OUTPUT}")
